@@ -6,8 +6,8 @@ from pydantic import BaseModel, Field
 
 
 class ErrorDetail(BaseModel):
-    code: str = Field(..., examples=["VALIDATION_ERROR"])
-    message: str = Field(..., examples=["Données de requête invalides."])
+    code: str = Field(..., description="Code stable : NOT_FOUND, INVALID_IMAGE, VALIDATION_ERROR...")
+    message: str = Field(..., description="Message lisible (peut changer, ne pas s'y fier)")
     details: Optional[Any] = None
 
 
