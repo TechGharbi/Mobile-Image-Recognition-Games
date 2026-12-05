@@ -21,16 +21,18 @@ def post(files=None, data=None):
 
 FORM = {"game_id": "plants", "user_id": "user_test"}
 
-
 def test_classify_ok():
     files = {"image": ("photo.jpg", make_image("JPEG"), "image/jpeg")}
     response = post(files=files, data=FORM)
     assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "image_received"
-    assert body["classification"] is None
-    assert body["mock"] is True
+    assert body["status"] == "classified"
+    assert body["mock"] is True  # classifieur simulé en Phase 1
     assert body["image"]["width"] == 64
+    cls = body["classification"]
+    assert cls["predicted_class"].startswith("PLACEHOLDER_")
+    assert 0.0 <= cls["confidence"] <= 1.0
+    assert cls["model_name"] == "mock-classifier"
 
 
 def test_classify_png_ok():

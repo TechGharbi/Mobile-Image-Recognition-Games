@@ -1,7 +1,5 @@
 """Schémas de la classification d'image (contrat API avec Flutter)."""
 
-from typing import Optional
-
 from pydantic import BaseModel, Field
 
 
@@ -14,26 +12,29 @@ class ImageInfo(BaseModel):
     size_bytes: int
 
 
+class PredictionItem(BaseModel):
+    label: str
+    confidence: float = Field(..., ge=0.0, le=1.0)
+
+
+class ClassificationData(BaseModel):
+    """Résultat de classification renvoyé à Flutter."""
+
+    predicted_class: str
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    alternatives: list[PredictionItem] = []
+    model_name: str
+
+
 class ClassifyResponse(BaseModel):
-    """
-    Réponse de POST /classify.
+    """Réponse de POST /classify."""
 
-    Phase 1 (étape 5) : le service IA n'est pas encore branché.
-    `classification` vaut donc null et `status` vaut "image_received".
-    """
-
-    status: str = Field(
-        ...,
-        examples=["image_received"],
-        description="'image_received' = image validée, classification non effectuée",
-    )
+    status: str = Field(..., examples=["classified"])
     game_id: str
     user_id: str
     image: ImageInfo
-    classification: Optional[dict] = Field(
-        None,
-        description="Résultat du modèle IA. null tant que le modèle n'est pas branché.",
-    )
+    classification: ClassificationData
     mock: bool = Field(
-        True, description="True = aucune vraie classification n'a été effectuée"
+        ...,
+        description="True = classification SIMULÉE (aucun vrai modèle IA utilisé)",
     )

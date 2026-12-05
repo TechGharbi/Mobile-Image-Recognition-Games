@@ -2,11 +2,12 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import classify, games, health
+from app.api.v1.endpoints import classify, games, health, validate
 
 api_router = APIRouter()
 
 api_router.include_router(health.router)
 api_router.include_router(games.router)
 api_router.include_router(classify.router)
-# validate et results seront ajoutés aux étapes suivantes.
+api_router.include_router(validate.router)
+# results sera ajouté à l'étape 7.

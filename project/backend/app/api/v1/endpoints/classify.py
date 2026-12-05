@@ -1,10 +1,18 @@
-"""Endpoint de réception d'une image à classifier."""
+"""Endpoint de classification d'une image."""
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from app.api.deps import get_game_service
-from app.schemas.classification import ClassifyResponse, ImageInfo
+from app.schemas.classification import (
+    ClassificationData,
+    ClassifyResponse,
+    ImageInfo,
+    PredictionItem,
+)
 from app.schemas.common import ErrorResponse
+from app.services.ai.base import ImageClassifier
+from app.services.ai.factory import get_classifier
 from app.utils.image_validation import read_and_validate_image
 
 router = APIRouter(tags=["Classification"])
@@ -19,28 +27,31 @@ router = APIRouter(tags=["Classification"])
         413: {"model": ErrorResponse, "description": "Image trop volumineuse"},
         415: {"model": ErrorResponse, "description": "Format non supporté"},
         422: {"model": ErrorResponse, "description": "Champ manquant"},
+        503: {"model": ErrorResponse, "description": "Modèle IA indisponible"},
     },
-    summary="Envoyer une image à classifier",
+    summary="Classifier une image",
 )
 async def classify(
     image: UploadFile = File(..., description="Photo prise avec la caméra"),
     game_id: str = Form(..., min_length=1, description="Identifiant du jeu"),
     user_id: str = Form(..., min_length=1, description="Identifiant de l'utilisateur"),
+    classifier: ImageClassifier = Depends(get_classifier),
 ) -> ClassifyResponse:
     """
-    Reçoit une image (multipart/form-data), la valide en mémoire et
-    prépare sa classification.
+    Reçoit une image, la valide en mémoire puis la fait classifier.
 
-    **Phase 1** : le modèle IA n'est pas encore branché. La réponse contient
-    `classification: null` et `mock: true`. Aucune prédiction n'est simulée.
+    Si `mock` vaut `true`, la classification est **SIMULÉE** : aucun vrai
+    modèle IA n'a été utilisé.
     """
-    # Le jeu doit exister (lève NotFoundError sinon)
-    get_game_service().get_game(game_id)
+    get_game_service().get_game(game_id)  # lève NotFoundError si inconnu
 
     validated = await read_and_validate_image(image)
 
+    # Inférence potentiellement lourde : hors de la boucle asynchrone.
+    result = await run_in_threadpool(classifier.classify, validated.content)
+
     return ClassifyResponse(
-        status="image_received",
+        status="classified",
         game_id=game_id,
         user_id=user_id,
         image=ImageInfo(
@@ -49,6 +60,14 @@ async def classify(
             height=validated.height,
             size_bytes=validated.size_bytes,
         ),
-        classification=None,
-        mock=True,
+        classification=ClassificationData(
+            predicted_class=result.predicted_class,
+            confidence=result.confidence,
+            alternatives=[
+                PredictionItem(label=a.label, confidence=a.confidence)
+                for a in result.alternatives
+            ],
+            model_name=result.model_name,
+        ),
+        mock=result.is_mock,
     )
