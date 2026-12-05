@@ -1,0 +1,57 @@
+{
+  "_note": "DONNÉES PROVISOIRES (PLACEHOLDER). Les model_class doivent correspondre exactement aux classes du modèle choisi par le Membre 5. Les points et seuils sont à valider avec le Membre 7.",
+  "games": [
+    {
+      "id": "plants",
+      "name": "Chasse aux plantes",
+      "description": "Retrouvez la plante ou la fleur demandée et photographiez-la.",
+      "category": "plants",
+      "points_per_correct": 10,
+      "max_attempts": 3,
+      "min_confidence": 0.5,
+      "is_active": true,
+      "targets": [
+        {
+          "id": "plants_01",
+          "display_name": "PLACEHOLDER Plante 1",
+          "model_class": "PLACEHOLDER_plant_1",
+          "image_url": null,
+          "is_placeholder": true
+        },
+        {
+          "id": "plants_02",
+          "display_name": "PLACEHOLDER Plante 2",
+          "model_class": "PLACEHOLDER_plant_2",
+          "image_url": null,
+          "is_placeholder": true
+        }
+      ]
+    },
+    {
+      "id": "objects",
+      "name": "Chasse aux objets",
+      "description": "Retrouvez l'objet demandé dans votre environnement et photographiez-le.",
+      "category": "objects",
+      "points_per_correct": 10,
+      "max_attempts": 3,
+      "min_confidence": 0.5,
+      "is_active": true,
+      "targets": [
+        {
+          "id": "objects_01",
+          "display_name": "PLACEHOLDER Objet 1",
+          "model_class": "PLACEHOLDER_object_1",
+          "image_url": null,
+          "is_placeholder": true
+        },
+        {
+          "id": "objects_02",
+          "display_name": "PLACEHOLDER Objet 2",
+          "model_class": "PLACEHOLDER_object_2",
+          "image_url": null,
+          "is_placeholder": true
+        }
+      ]
+    }
+  ]
+}

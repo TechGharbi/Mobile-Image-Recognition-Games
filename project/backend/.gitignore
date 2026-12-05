@@ -1,0 +1,45 @@
+# ---------- Environnements virtuels ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Secrets (JAMAIS commiter) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+firebase-credentials*.json
+secrets/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# ---------- Tests / couverture / caches ----------
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- IDE / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Fichiers temporaires ----------
+*.log
+*.tmp
+tmp/
+uploads/
