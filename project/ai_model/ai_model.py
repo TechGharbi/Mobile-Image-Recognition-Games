@@ -1,14 +1,3 @@
-"""
-Module IA - Partie 3 : Reconnaissance et classification d'images (CLIP zero-shot).
-
-Utilise un modele preentraine (`openai/clip-vit-base-patch32`) sans entrainement,
-avec :
-  - chargement paresseux (thread-safe) et priorite au cache local ;
-  - precalcul et normalisation des embeddings textuels (prompt ensembling) ;
-  - pretraitement des photos smartphone (orientation EXIF, RGB, redimensionnement) ;
-  - API compatible Backend (`predict`, `check`, `get_games`) + classe `RealClassifier`.
-"""
-
 from __future__ import annotations
 
 import io
