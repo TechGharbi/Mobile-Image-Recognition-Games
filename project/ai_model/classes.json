@@ -1,0 +1,249 @@
+{
+  "plants": {
+    "titre": "Chasse aux plantes",
+    "description": "Retrouvez la plante ou la fleur demandée dans votre environnement et photographiez-la.",
+    "points": 10,
+    "max_attempts": 3,
+    "min_confidence": 0.4,
+    "cibles": {
+      "rose": {
+        "display_name": "Rose",
+        "prompts": [
+          "a photo of a rose flower",
+          "a close-up photo of a rose flower in a garden",
+          "a fresh rose blossom"
+        ]
+      },
+      "tulipe": {
+        "display_name": "Tulipe",
+        "prompts": [
+          "a photo of a tulip flower",
+          "a close-up photo of a tulip blossom"
+        ]
+      },
+      "tournesol": {
+        "display_name": "Tournesol",
+        "prompts": [
+          "a photo of a sunflower",
+          "a close-up photo of a yellow sunflower"
+        ]
+      },
+      "marguerite": {
+        "display_name": "Marguerite",
+        "prompts": [
+          "a photo of a daisy flower",
+          "a white daisy flower with yellow center"
+        ]
+      },
+      "pissenlit": {
+        "display_name": "Pissenlit",
+        "prompts": [
+          "a photo of a dandelion flower",
+          "a yellow dandelion or white dandelion puff"
+        ]
+      },
+      "lavande": {
+        "display_name": "Lavande",
+        "prompts": [
+          "a photo of purple lavender flowers",
+          "a close-up photo of a lavender plant"
+        ]
+      },
+      "orchidee": {
+        "display_name": "Orchidée",
+        "prompts": [
+          "a photo of an orchid flower",
+          "a close-up photo of an indoor orchid plant"
+        ]
+      },
+      "lys": {
+        "display_name": "Lys",
+        "prompts": [
+          "a photo of a lily flower",
+          "a close-up photo of a blooming lily"
+        ]
+      },
+      "jasmin": {
+        "display_name": "Jasmin",
+        "prompts": [
+          "a photo of white jasmine flowers",
+          "a close-up photo of a jasmine plant"
+        ]
+      },
+      "bougainvillier": {
+        "display_name": "Bougainvillier",
+        "prompts": [
+          "a photo of bougainvillea flowers",
+          "pink or purple bougainvillea plant on a wall"
+        ]
+      }
+    }
+  },
+  "objects": {
+    "titre": "Chasse aux objets",
+    "description": "Retrouvez l'objet demandé dans votre environnement et photographiez-le.",
+    "points": 10,
+    "max_attempts": 3,
+    "min_confidence": 0.4,
+    "cibles": {
+      "chaise": {
+        "display_name": "Chaise",
+        "prompts": [
+          "a photo of a chair",
+          "an indoor wooden or plastic chair"
+        ]
+      },
+      "table": {
+        "display_name": "Table",
+        "prompts": [
+          "a photo of a table",
+          "a dining table or desk"
+        ]
+      },
+      "bouteille": {
+        "display_name": "Bouteille",
+        "prompts": [
+          "a photo of a bottle",
+          "a plastic or glass water bottle"
+        ]
+      },
+      "tasse": {
+        "display_name": "Tasse",
+        "prompts": [
+          "a photo of a cup or coffee mug",
+          "a ceramic mug on a surface"
+        ]
+      },
+      "ordinateur": {
+        "display_name": "Ordinateur portable",
+        "prompts": [
+          "a photo of a laptop computer",
+          "an open notebook computer on a desk"
+        ]
+      },
+      "telephone": {
+        "display_name": "Téléphone",
+        "prompts": [
+          "a photo of a smartphone",
+          "a mobile phone with a screen"
+        ]
+      },
+      "livre": {
+        "display_name": "Livre",
+        "prompts": [
+          "a photo of a book",
+          "a closed or open paperback book"
+        ]
+      },
+      "sac_a_dos": {
+        "display_name": "Sac à dos",
+        "prompts": [
+          "a photo of a backpack",
+          "a school or travel backpack"
+        ]
+      },
+      "horloge": {
+        "display_name": "Horloge",
+        "prompts": [
+          "a photo of a wall clock or alarm clock",
+          "an analog or digital clock"
+        ]
+      },
+      "clavier": {
+        "display_name": "Clavier",
+        "prompts": [
+          "a photo of a computer keyboard",
+          "a close-up photo of keyboard keys"
+        ]
+      },
+      "stylo": {
+        "display_name": "Stylo",
+        "prompts": [
+          "a photo of a ballpoint pen",
+          "a writing pen on a surface"
+        ]
+      },
+      "lunettes": {
+        "display_name": "Lunettes",
+        "prompts": [
+          "a photo of eyeglasses",
+          "a pair of glasses or sunglasses"
+        ]
+      }
+    }
+  },
+  "traffic_signs": {
+    "titre": "Chasse aux panneaux",
+    "description": "Retrouvez le panneau de signalisation routière demandé et photographiez-le.",
+    "points": 15,
+    "max_attempts": 3,
+    "min_confidence": 0.4,
+    "cibles": {
+      "stop": {
+        "display_name": "Panneau Stop",
+        "prompts": [
+          "a photo of a red octagonal stop road sign",
+          "a street stop sign saying STOP"
+        ]
+      },
+      "cedez_le_passage": {
+        "display_name": "Cédez le passage",
+        "prompts": [
+          "a photo of an inverted triangular yield road sign",
+          "a red and white give way traffic sign"
+        ]
+      },
+      "sens_interdit": {
+        "display_name": "Sens interdit",
+        "prompts": [
+          "a photo of a no entry road sign, red circle with a white horizontal bar",
+          "a red round do not enter traffic sign"
+        ]
+      },
+      "limitation_vitesse": {
+        "display_name": "Limitation de vitesse",
+        "prompts": [
+          "a photo of a circular speed limit road sign with numbers",
+          "a white road sign with a red border showing a speed number"
+        ]
+      },
+      "passage_pieton": {
+        "display_name": "Passage piéton",
+        "prompts": [
+          "a photo of a pedestrian crossing road sign",
+          "a traffic sign showing a person walking on a crosswalk"
+        ]
+      },
+      "interdiction_stationner": {
+        "display_name": "Stationnement interdit",
+        "prompts": [
+          "a photo of a no parking road sign",
+          "a blue and red circular no parking traffic sign"
+        ]
+      },
+      "rond_point": {
+        "display_name": "Rond-point",
+        "prompts": [
+          "a photo of a roundabout road sign with circular arrows",
+          "a blue circular roundabout traffic sign"
+        ]
+      },
+      "feu_tricolore": {
+        "display_name": "Feu tricolore",
+        "prompts": [
+          "a photo of a street traffic light",
+          "a traffic signal with red yellow and green lights"
+        ]
+      }
+    }
+  },
+  "_distracteurs": [
+    "a photo of a person or face",
+    "a photo of a blank wall",
+    "a photo of the floor or pavement",
+    "a photo of the sky and clouds",
+    "a photo of an empty room",
+    "a blurry out-of-focus photo",
+    "a photo of a hand"
+  ]
+}
