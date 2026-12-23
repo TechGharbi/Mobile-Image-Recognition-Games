@@ -75,8 +75,10 @@ def test_real_provider_module_not_found(monkeypatch, tmp_path):
     """Dossier valide mais sans real_classifier.py."""
     monkeypatch.setattr(settings, "ai_provider", "real")
     monkeypatch.setattr(settings, "ai_model_dir", str(tmp_path))
-    with pytest.raises(ServiceUnavailableError):
+    with pytest.raises(ServiceUnavailableError) as exc:
         factory.get_classifier()
+    assert "introuvable" in exc.value.message
+    assert "dépendances" not in exc.value.message
 
 
 # ---------- AI_PROVIDER=real : erreurs de chargement ----------

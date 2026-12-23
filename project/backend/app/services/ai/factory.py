@@ -43,11 +43,32 @@ def _load_real_classifier() -> ImageClassifier:
 
     try:
         module = importlib.import_module(REAL_MODULE)
-    except ImportError as exc:
-        # Cas typique : torch ou transformers non installés.
-        logger.error("Import du module IA impossible : %s", exc)
+    except ModuleNotFoundError as exc:
+        if exc.name == REAL_MODULE:
+            # Le fichier real_classifier.py lui-même est absent du dossier.
+            logger.error(
+                "Module %s introuvable dans %s : %s", REAL_MODULE, model_dir, exc
+            )
+            raise ServiceUnavailableError(
+                "Le module IA est introuvable sur le serveur."
+            ) from exc
+        # Un paquet tiers est absent (torch, transformers...).
+        logger.error("Dépendance manquante pour le module IA : %s", exc)
         raise ServiceUnavailableError(
             "Les dépendances du modèle IA ne sont pas installées sur le serveur."
+        ) from exc
+    except ImportError as exc:
+        # Autre erreur d'import (nom introuvable, DLL, version incompatible...) :
+        # on garde l'erreur originale dans les logs sans la classer
+        # comme "dépendance manquante".
+        logger.exception(
+            "Erreur d'importation du module IA (name=%r, path=%r) : %s",
+            exc.name,
+            exc.path,
+            exc,
+        )
+        raise ServiceUnavailableError(
+            "Le module IA n'a pas pu être importé."
         ) from exc
     except Exception as exc:  # erreur dans le code du module lui-même
         logger.exception("Erreur lors de l'import du module IA")
