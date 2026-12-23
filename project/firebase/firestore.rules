@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profil privé : seul le propriétaire lit / écrit
+    match /users/{uid} {
+      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+
+      // Historique des parties : propriétaire uniquement, non modifiable
+      match /games/{gameId} {
+        allow read, create: if request.auth != null && request.auth.uid == uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Classement public : tout joueur connecté lit, seul le propriétaire
+    // écrit sa propre entrée, et ses points ne peuvent que monter (max +100/partie)
+    match /leaderboard/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.totalPoints <= 100;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.totalPoints >= resource.data.totalPoints
+                    && request.resource.data.totalPoints - resource.data.totalPoints <= 100;
+      allow delete: if false;
+    }
+  }
+}

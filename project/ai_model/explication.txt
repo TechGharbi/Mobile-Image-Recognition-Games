@@ -1,0 +1,125 @@
+================================================================================
+PARTIE 3 : INTELLIGENCE ARTIFICIELLE — RECONNAISSANCE ET CLASSIFICATION D'IMAGES
+Projet M2 IV / Système Mobile (2026/2027) — Mobile Image Recognition Games
+================================================================================
+
+1. RÔLE DU MODULE DANS L'ARCHITECTURE GLOBALE
+--------------------------------------------------------------------------------
+Conformément au cahier des charges, l'architecture repose sur trois couches :
+  1) Application mobile Flutter : capture la photo avec la caméra, l'envoie en
+     HTTP multipart au serveur Backend et affiche le résultat (son + points).
+  2) Serveur Backend (FastAPI) : reçoit la photo, valide le format en mémoire,
+     appelle le module IA, vérifie la cible et enregistre les scores sur Firebase.
+  3) Module IA (ce dossier) : exécute un modèle préentraîné côté serveur (jamais
+     dans l'application Flutter) et retourne la classe prédite avec un score de
+     confiance entre 0 et 1.
+
+
+2. CHOIX DU MODÈLE : CLIP (openai/clip-vit-base-patch32)
+--------------------------------------------------------------------------------
+Nous avons choisi le modèle préentraîné CLIP ViT-B/32 (Contrastive Language-Image
+Pretraining) d'OpenAI, chargé via la bibliothèque Hugging Face `transformers` :
+  - Aucun entraînement requis : conforme à l'énoncé (« modèle préexistant et
+    préentraîné »), il fonctionne en classification zero-shot à partir de
+    descriptions textuelles (prompts en anglais).
+  - Couverture multi-jeux unifiée : un seul modèle couvre simultanément les
+    plantes/fleurs, les objets du quotidien et les panneaux de signalisation
+    routière (là où un modèle ImageNet classique ne contient ni panneaux routiers
+    spécifiques ni certaines fleurs).
+  - Légèreté relative (~600 Mo en cache local, sans poids personnalisés à stocker
+    dans le dépôt Git).
+
+
+3. JEUX ET CLASSES PRISES EN CHARGE (classes.json)
+--------------------------------------------------------------------------------
+Le module définit 3 jeux alignés avec le cahier des charges et `games.json` :
+
+  A) Jeu "plants" (alias rétrocompatible "flowers") — 10 points / min_confidence 0.4
+     Classes exactes (model_class) :
+       rose, tulipe, tournesol, marguerite, pissenlit,
+       lavande, orchidee, lys, jasmin, bougainvillier
+
+  B) Jeu "objects" — 10 points / min_confidence 0.4
+     Classes exactes (model_class) :
+       chaise, table, bouteille, tasse, ordinateur, telephone,
+       livre, sac_a_dos, horloge, clavier, stylo, lunettes
+
+  C) Jeu "traffic_signs" — 15 points / min_confidence 0.4
+     Classes exactes (model_class) :
+       stop, cedez_le_passage, sens_interdit, limitation_vitesse,
+       passage_pieton, interdiction_stationner, rond_point, feu_tricolore
+
+  D) Classe de rejet "autre" (_distracteurs) :
+     Des prompts distracteurs (personne, mur vide, sol, ciel, pièce vide, photo
+     floue, main) capturent les photos hors-sujet afin d'éviter qu'une mauvaise
+     photo obtienne artificiellement un score élevé sur une cible du jeu.
+
+
+4. FONCTIONNEMENT TECHNIQUE ET AMÉLIORATIONS APPORTÉES
+--------------------------------------------------------------------------------
+  a) Prétraitement des photos smartphone (`preprocess`) :
+     - Validation des octets reçus (rejet des images vides ou corrompues).
+     - Correction automatique de la rotation EXIF (`ImageOps.exif_transpose`),
+       indispensable pour les photos prises au téléphone.
+     - Conversion systématique en RGB (compatibilité JPEG, PNG avec alpha, WebP).
+     - Redimensionnement à 1024 px max (filtre LANCZOS) avant la normalisation
+       CLIP (224x224, moyenne/écart-type CLIP gérés par `CLIPProcessor`).
+
+  b) Chargement paresseux et priorité au cache local (`_ensure_loaded`) :
+     - Le modèle n'est plus chargé au simple `import` du fichier, mais une seule
+       fois de manière thread-safe (`threading.Lock`) lors de `warmup()` ou de
+       la première inférence.
+     - Priorité à `local_files_only=True` avec repli automatique vers Hugging Face
+       si absent : supprime les longues tentatives réseau lorsque le modèle est
+       déjà en cache.
+
+  c) Précalcul des embeddings textuels et Prompt Ensembling (`_build_text_index`) :
+     - Chaque classe dispose de plusieurs descriptions textuelles variées.
+     - Leurs embeddings normalisés L2 sont précalculés et moyennés une seule fois
+       au démarrage (par jeu et dans un index global `__all__`).
+     - Lors d'une requête, seul l'encodeur d'image s'exécute, suivi d'un produit
+       matriciel avec les vecteurs textuels précalculés et d'un softmax : gain
+       important de latence par image.
+
+  d) Compatibilité complète avec le contrat Backend (`real_classifier.py`) :
+     - Implémente la classe `RealClassifier(ImageClassifier)` attendue par
+       `project/docs/AI_INTERFACE.md` (`predicted_class`, `confidence`,
+       `alternatives`, `model_name`, `is_mock=False`).
+     - Fonctionne à la fois sans `game_id` (classification globale sur toutes
+       les cibles) et avec `game_id` (classification restreinte au jeu actif,
+       plus précise).
+
+
+5. FICHIERS DU MODULE IA
+--------------------------------------------------------------------------------
+  - ai_model.py         : cœur du classifieur CLIP zero-shot (`predict`, `check`,
+                          `get_games`, `get_all_classes`, `warmup`).
+  - real_classifier.py  : adaptateur `RealClassifier` héritant de `ImageClassifier`.
+  - classes.json        : jeux, cibles, noms d'affichage, prompts et distracteurs.
+  - test_model.py       : tests unitaires et benchmark sur `test_images/`.
+  - requirements.txt    : dépendances Python (`torch`, `transformers`, `pillow`,
+                          `pydantic`).
+  - explication.txt     : présente documentation technique.
+
+
+6. INTÉGRATION AVEC LE SERVEUR BACKEND (MEMBRE 4)
+--------------------------------------------------------------------------------
+  1) Ajouter les dépendances de `requirements.txt` dans l'environnement Backend.
+  2) Dans `backend/app/services/ai/factory.py`, importer `RealClassifier` quand
+     `AI_PROVIDER=real` dans `.env`.
+  3) Remplacer les cibles `PLACEHOLDER_*` de `backend/app/data/games.json` par
+     les `model_class` exactes listées en section 3 (et ajouter le jeu
+     `traffic_signs`).
+
+
+7. COMMANDES UTILES
+--------------------------------------------------------------------------------
+  # Lancer les tests unitaires (et le benchmark si test_images/ est rempli) :
+  python test_model.py
+
+  # Tester une photo manuellement :
+  python ai_model.py image.png objects chaise
+
+  # Afficher la liste des jeux et classes :
+  python ai_model.py --list
+================================================================================
