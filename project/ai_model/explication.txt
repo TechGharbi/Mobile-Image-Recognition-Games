@@ -98,7 +98,7 @@ Le module définit 3 jeux alignés avec le cahier des charges et `games.json` :
   - explication.txt     : présente documentation technique.
 
 
-6. INTÉGRATION AVEC LE SERVEUR BACKEND (MEMBRE 4)
+6. INTÉGRATION AVEC LE SERVEUR BACKEND 
 --------------------------------------------------------------------------------
   1) Ajouter les dépendances de `requirements.txt` dans l'environnement Backend.
   2) Dans `backend/app/services/ai/factory.py`, importer `RealClassifier` quand
