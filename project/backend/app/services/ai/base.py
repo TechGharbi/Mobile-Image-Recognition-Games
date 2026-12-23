@@ -42,12 +42,18 @@ class ImageClassifier(ABC):
     is_mock: bool = False
 
     @abstractmethod
-    def classify(self, image_bytes: bytes) -> ClassificationResult:
+    def classify(
+        self, image_bytes: bytes, game_id: str | None = None
+    ) -> ClassificationResult:
         """
         Classifie une image.
 
         Args:
             image_bytes: contenu de l'image (JPEG, PNG ou WebP), en mémoire.
+            game_id: identifiant OPTIONNEL du jeu en cours (ex. "plants").
+                Si fourni, le modèle peut restreindre sa classification aux
+                classes de ce jeu (plus précis). Si None, classification
+                sur l'ensemble des classes connues.
 
         Returns:
             ClassificationResult avec la classe prédite, la confiance

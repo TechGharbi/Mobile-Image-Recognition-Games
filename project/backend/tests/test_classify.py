@@ -88,3 +88,34 @@ def test_image_too_large(monkeypatch):
     response = post(files=files, data=FORM)
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+    
+def test_classify_passes_game_id_to_classifier():
+    """Le game_id reçu doit être transmis au classifieur."""
+    from app.services.ai.base import ClassificationResult
+    from app.services.ai.factory import get_classifier
+
+    calls = []
+
+    class SpyClassifier:
+        model_name = "spy"
+        is_mock = True
+
+        def classify(self, image_bytes, game_id=None):
+            calls.append(game_id)
+            return ClassificationResult(
+                predicted_class="PLACEHOLDER_plant_1",
+                confidence=0.9,
+                model_name="spy",
+                is_mock=True,
+            )
+
+    app.dependency_overrides[get_classifier] = lambda: SpyClassifier()
+    try:
+        files = {"image": ("photo.jpg", make_image("JPEG"), "image/jpeg")}
+        response = post(files=files, data=FORM)
+    finally:
+        app.dependency_overrides.pop(get_classifier, None)
+
+    assert response.status_code == 200
+    assert calls == ["plants"]
+    assert response.json()["classification"]["model_name"] == "spy"

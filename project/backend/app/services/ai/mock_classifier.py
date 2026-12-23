@@ -35,7 +35,12 @@ class MockClassifier(ImageClassifier):
             "aucun vrai modèle IA n'est utilisé."
         )
 
-    def classify(self, image_bytes: bytes) -> ClassificationResult:
+    def classify(
+        self, image_bytes: bytes, game_id: str | None = None
+    ) -> ClassificationResult:
+        # `game_id` est accepté pour respecter l'interface, mais IGNORÉ :
+        # le mock ne restreint pas ses classes par jeu (comportement
+        # inchangé par rapport à la Phase 1).
         digest = hashlib.sha256(image_bytes).digest()
         index = digest[0] % len(_MOCK_CLASSES)
         confidence = round(0.60 + (digest[1] / 255) * 0.35, 2)  # entre 0.60 et 0.95
