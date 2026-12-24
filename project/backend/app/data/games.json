@@ -1,30 +1,26 @@
 {
-  "_note": "DONNÉES PROVISOIRES (PLACEHOLDER). Les model_class doivent correspondre exactement aux classes du modèle choisi par le Membre 5. Les points et seuils sont à valider avec le Membre 7.",
+  "_note": "Configuration reelle des jeux. Les model_class doivent correspondre EXACTEMENT aux cles de 'cibles' dans ai_model/classes.json. target_id = game_id + '_' + model_class. min_confidence et points de traffic_signs a valider avec M7.",
   "games": [
     {
       "id": "plants",
       "name": "Chasse aux plantes",
-      "description": "Retrouvez la plante ou la fleur demandée et photographiez-la.",
+      "description": "Retrouvez la plante ou la fleur demandée dans votre environnement et photographiez-la.",
       "category": "plants",
       "points_per_correct": 10,
       "max_attempts": 3,
       "min_confidence": 0.5,
       "is_active": true,
       "targets": [
-        {
-          "id": "plants_01",
-          "display_name": "PLACEHOLDER Plante 1",
-          "model_class": "PLACEHOLDER_plant_1",
-          "image_url": null,
-          "is_placeholder": true
-        },
-        {
-          "id": "plants_02",
-          "display_name": "PLACEHOLDER Plante 2",
-          "model_class": "PLACEHOLDER_plant_2",
-          "image_url": null,
-          "is_placeholder": true
-        }
+        {"id": "plants_rose", "display_name": "Rose", "model_class": "rose", "image_url": null, "is_placeholder": false},
+        {"id": "plants_tulipe", "display_name": "Tulipe", "model_class": "tulipe", "image_url": null, "is_placeholder": false},
+        {"id": "plants_tournesol", "display_name": "Tournesol", "model_class": "tournesol", "image_url": null, "is_placeholder": false},
+        {"id": "plants_marguerite", "display_name": "Marguerite", "model_class": "marguerite", "image_url": null, "is_placeholder": false},
+        {"id": "plants_pissenlit", "display_name": "Pissenlit", "model_class": "pissenlit", "image_url": null, "is_placeholder": false},
+        {"id": "plants_lavande", "display_name": "Lavande", "model_class": "lavande", "image_url": null, "is_placeholder": false},
+        {"id": "plants_orchidee", "display_name": "Orchidée", "model_class": "orchidee", "image_url": null, "is_placeholder": false},
+        {"id": "plants_lys", "display_name": "Lys", "model_class": "lys", "image_url": null, "is_placeholder": false},
+        {"id": "plants_jasmin", "display_name": "Jasmin", "model_class": "jasmin", "image_url": null, "is_placeholder": false},
+        {"id": "plants_bougainvillier", "display_name": "Bougainvillier", "model_class": "bougainvillier", "image_url": null, "is_placeholder": false}
       ]
     },
     {
@@ -37,20 +33,38 @@
       "min_confidence": 0.5,
       "is_active": true,
       "targets": [
-        {
-          "id": "objects_01",
-          "display_name": "PLACEHOLDER Objet 1",
-          "model_class": "PLACEHOLDER_object_1",
-          "image_url": null,
-          "is_placeholder": true
-        },
-        {
-          "id": "objects_02",
-          "display_name": "PLACEHOLDER Objet 2",
-          "model_class": "PLACEHOLDER_object_2",
-          "image_url": null,
-          "is_placeholder": true
-        }
+        {"id": "objects_chaise", "display_name": "Chaise", "model_class": "chaise", "image_url": null, "is_placeholder": false},
+        {"id": "objects_table", "display_name": "Table", "model_class": "table", "image_url": null, "is_placeholder": false},
+        {"id": "objects_bouteille", "display_name": "Bouteille", "model_class": "bouteille", "image_url": null, "is_placeholder": false},
+        {"id": "objects_tasse", "display_name": "Tasse", "model_class": "tasse", "image_url": null, "is_placeholder": false},
+        {"id": "objects_ordinateur", "display_name": "Ordinateur portable", "model_class": "ordinateur", "image_url": null, "is_placeholder": false},
+        {"id": "objects_telephone", "display_name": "Téléphone", "model_class": "telephone", "image_url": null, "is_placeholder": false},
+        {"id": "objects_livre", "display_name": "Livre", "model_class": "livre", "image_url": null, "is_placeholder": false},
+        {"id": "objects_sac_a_dos", "display_name": "Sac à dos", "model_class": "sac_a_dos", "image_url": null, "is_placeholder": false},
+        {"id": "objects_horloge", "display_name": "Horloge", "model_class": "horloge", "image_url": null, "is_placeholder": false},
+        {"id": "objects_clavier", "display_name": "Clavier", "model_class": "clavier", "image_url": null, "is_placeholder": false},
+        {"id": "objects_stylo", "display_name": "Stylo", "model_class": "stylo", "image_url": null, "is_placeholder": false},
+        {"id": "objects_lunettes", "display_name": "Lunettes", "model_class": "lunettes", "image_url": null, "is_placeholder": false}
+      ]
+    },
+    {
+      "id": "traffic_signs",
+      "name": "Chasse aux panneaux",
+      "description": "Retrouvez le panneau de signalisation routière demandé et photographiez-le.",
+      "category": "traffic_signs",
+      "points_per_correct": 15,
+      "max_attempts": 3,
+      "min_confidence": 0.5,
+      "is_active": true,
+      "targets": [
+        {"id": "traffic_signs_stop", "display_name": "Panneau Stop", "model_class": "stop", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_cedez_le_passage", "display_name": "Cédez le passage", "model_class": "cedez_le_passage", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_sens_interdit", "display_name": "Sens interdit", "model_class": "sens_interdit", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_limitation_vitesse", "display_name": "Limitation de vitesse", "model_class": "limitation_vitesse", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_passage_pieton", "display_name": "Passage piéton", "model_class": "passage_pieton", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_interdiction_stationner", "display_name": "Stationnement interdit", "model_class": "interdiction_stationner", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_rond_point", "display_name": "Rond-point", "model_class": "rond_point", "image_url": null, "is_placeholder": false},
+        {"id": "traffic_signs_feu_tricolore", "display_name": "Feu tricolore", "model_class": "feu_tricolore", "image_url": null, "is_placeholder": false}
       ]
     }
   ]
