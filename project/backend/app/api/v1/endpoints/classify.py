@@ -48,7 +48,9 @@ async def classify(
     validated = await read_and_validate_image(image)
 
     # Inférence potentiellement lourde : hors de la boucle asynchrone.
-    result = await run_in_threadpool(classifier.classify, validated.content)
+    result = await run_in_threadpool(
+        classifier.classify, validated.content, game_id
+    )
 
     return ClassifyResponse(
         status="classified",

@@ -1,8 +1,6 @@
+
 """
 Interface de stockage des scores et de l'historique.
-
-Le Backend écrit via cette interface, sans savoir si le stockage est
-simulé (mémoire) ou réel (Firestore).
 """
 
 from abc import ABC, abstractmethod
@@ -15,6 +13,7 @@ class GameRecord(BaseModel):
     """Une partie enregistrée dans l'historique."""
 
     id: str
+    game_session_id: str
     user_id: str
     game_id: str
     game_name: str
@@ -36,17 +35,26 @@ class LeaderboardEntry(BaseModel):
 class ScoreRepository(ABC):
     """Interface commune aux stockages de scores."""
 
-    #: True pour les implémentations simulées.
     is_mock: bool = False
 
     @abstractmethod
     def save_game(self, record: GameRecord) -> int:
         """
-        Enregistre une partie et met à jour le total de l'utilisateur.
+        Enregistre une partie sans doubler les points si la session
+        existe déjà.
 
         Returns:
-            Le nouveau total de points de l'utilisateur.
+            Le total actuel de points de l'utilisateur.
         """
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_game_by_session(
+        self,
+        user_id: str,
+        game_session_id: str,
+    ) -> GameRecord | None:
+        """Retourne une session déjà enregistrée, ou None."""
         raise NotImplementedError
 
     @abstractmethod

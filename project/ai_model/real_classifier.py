@@ -39,8 +39,7 @@ except ImportError:
             raise NotImplementedError
 
 
-from ai_model import MODEL_NAME, predict, warmup
-
+from ai_model.ai_model import MODEL_NAME, predict, warmup
 
 class RealClassifier(ImageClassifier):
     """Classifieur reel base sur CLIP zero-shot (`openai/clip-vit-base-patch32`)."""

@@ -11,18 +11,16 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.core.exceptions import NotFoundError
+from app.core.config import settings
 from app.schemas.game import Game
 
 logger = logging.getLogger(__name__)
 
-GAMES_FILE = Path(__file__).resolve().parent.parent / "data" / "games.json"
-
-
 class GameService:
     """Accès en lecture au catalogue des jeux."""
 
-    def __init__(self, games_file: Path = GAMES_FILE) -> None:
-        self._games: dict[str, Game] = self._load(games_file)
+    def __init__(self, games_file: Path | None = None) -> None:
+        self._games: dict[str, Game] = self._load(games_file or settings.games_path)
 
     @staticmethod
     def _load(games_file: Path) -> dict[str, Game]:
