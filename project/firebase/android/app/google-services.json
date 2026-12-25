@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "151695983375",
+    "project_id": "projet-tp-90590",
+    "storage_bucket": "projet-tp-90590.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151695983375:android:2967444dca6b2329b9747a",
+        "android_client_info": {
+          "package_name": "com.example.projet_tp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6UrrGcab_c3Vpx5TD8FQlFg5-ZeeCh5k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,29 +1,89 @@
 rules_version = '2';
+
+// =============================================================================
+//  Règles Firestore - Membre 6 (compatibles avec le Backend M4 / FastAPI)
+//
+//  Le Backend écrit avec Firebase Admin SDK : il CONTOURNE ces règles.
+//  Elles ne protègent donc que les accès directs depuis Flutter.
+//
+//  Structure :
+//    users/{uid}                  total_points, displayName, fcmToken
+//    users/{uid}/games/{id}       points, game_name, game_id, target_id,
+//                                 attempts, is_success, played_at
+//    meta/leader                  dernier leader notifié (Cloud Function)
+//
+//  Principe : Flutter ne peut JAMAIS écrire total_points ni l'historique.
+// =============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Profil privé : seul le propriétaire lit / écrit
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Seuls champs de profil que Flutter peut écrire.
+    // total_points n'y figure volontairement pas.
+    // (email / firstName / lastName : à ajuster avec le Membre 3 si besoin.)
+    function clientProfileFields() {
+      return ['displayName', 'fcmToken', 'email', 'firstName', 'lastName'];
+    }
+
+    // Contrôle de type et de taille des champs présents.
+    function validProfile(data) {
+      return (!('displayName' in data)
+              || (data.displayName is string && data.displayName.size() <= 100))
+          && (!('fcmToken' in data)
+              || data.fcmToken == null
+              || (data.fcmToken is string && data.fcmToken.size() <= 4096))
+          && (!('email' in data)
+              || (data.email is string && data.email.size() <= 254))
+          && (!('firstName' in data)
+              || (data.firstName is string && data.firstName.size() <= 100))
+          && (!('lastName' in data)
+              || (data.lastName is string && data.lastName.size() <= 100));
+    }
+
+    // ---- Profil du joueur ---------------------------------------------------
     match /users/{uid} {
-      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+
+      // Un joueur lit uniquement SON profil (pas de lecture de la collection).
+      allow get: if isOwner(uid);
+      allow list: if false;
+
+      // Création : uniquement son propre document, sans total_points.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(clientProfileFields())
+        && validProfile(request.resource.data);
+
+      // Modification : seuls les champs autorisés peuvent changer.
+      // Toute tentative de modifier ou supprimer total_points est refusée.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(clientProfileFields())
+        && validProfile(request.resource.data);
+
       allow delete: if false;
 
-      // Historique des parties : propriétaire uniquement, non modifiable
-      match /games/{gameId} {
-        allow read, create: if request.auth != null && request.auth.uid == uid;
-        allow update, delete: if false;
+      // ---- Historique des parties : lecture seule pour le propriétaire ------
+      // Les écritures viennent exclusivement du Backend (Admin SDK).
+      match /games/{recordId} {
+        allow get, list: if isOwner(uid);
+        allow create, update, delete: if false;
       }
     }
 
-    // Classement public : tout joueur connecté lit, seul le propriétaire
-    // écrit sa propre entrée, et ses points ne peuvent que monter (max +100/partie)
-    match /leaderboard/{uid} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == uid
-                    && request.resource.data.totalPoints <= 100;
-      allow update: if request.auth != null && request.auth.uid == uid
-                    && request.resource.data.totalPoints >= resource.data.totalPoints
-                    && request.resource.data.totalPoints - resource.data.totalPoints <= 100;
-      allow delete: if false;
+    // ---- Métadonnées internes (meta/leader) : aucun accès client -------------
+    match /meta/{docId} {
+      allow read, write: if false;
+    }
+
+    // ---- Tout le reste est interdit ------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
