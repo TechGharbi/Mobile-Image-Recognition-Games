@@ -5,12 +5,12 @@ Implementation Firestore du stockage des scores.
 Chaque session est enregistrée avec son game_session_id comme
 identifiant de document pour empêcher les doubles comptabilisations.
 """
-
+import os
 import logging
 
 import firebase_admin
 from firebase_admin import credentials, firestore
-
+from google.auth.credentials import AnonymousCredentials
 from app.core.config import settings
 from app.core.exceptions import ServiceUnavailableError
 from app.services.firebase.base import (
@@ -23,17 +23,44 @@ logger = logging.getLogger(__name__)
 
 
 def _init_firebase() -> None:
-    """Initialise Firebase Admin une seule fois."""
+    """Initialise Firebase Admin pour Emulator ou Production."""
     if firebase_admin._apps:
         return
 
+    emulator_host = os.getenv("FIRESTORE_EMULATOR_HOST")
+
+    if emulator_host:
+        # Mode local : aucun fichier Service Account nécessaire.
+        project_id = (
+            settings.firebase_project_id
+            or os.getenv("GCLOUD_PROJECT")
+            or "demo-mobile-games"
+        )
+
+        firebase_admin.initialize_app(
+            credential=AnonymousCredentials(),
+            options={"projectId": project_id},
+        )
+
+        logger.info(
+            "Firebase Admin initialisé avec Firestore Emulator: %s",
+            emulator_host,
+        )
+        return
+
+    # Mode production : authentification obligatoire.
     if not settings.firebase_credentials_path:
         raise ServiceUnavailableError(
             "FIREBASE_CREDENTIALS_PATH n'est pas défini dans le fichier .env."
         )
 
     cred = credentials.Certificate(settings.firebase_credentials_path)
-    firebase_admin.initialize_app(cred)
+
+    options = {}
+    if settings.firebase_project_id:
+        options["projectId"] = settings.firebase_project_id
+
+    firebase_admin.initialize_app(cred, options=options)
 
 
 class FirebaseScoreRepository(ScoreRepository):
