@@ -43,3 +43,7 @@ desktop.ini
 *.tmp
 tmp/
 uploads/
+# Environnement virtuel local
+.venv-ai/
+
+test_images/

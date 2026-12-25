@@ -1,3 +1,4 @@
+
 """Schémas de l'enregistrement d'un résultat de partie."""
 
 from datetime import datetime
@@ -9,9 +10,17 @@ class ResultRequest(BaseModel):
     """
     Corps JSON de POST /results.
 
-    Pas de champ "score" : les points sont recalculés par le serveur.
+    game_session_id identifie une session de jeu de manière unique.
+    Les points sont toujours recalculés par le serveur.
     """
 
+    game_session_id: str = Field(
+        ...,
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description="Identifiant unique de la session de jeu",
+    )
     game_id: str = Field(..., min_length=1, examples=["plants"])
     user_id: str = Field(..., min_length=1, examples=["user_test"])
     target_id: str = Field(..., min_length=1, examples=["plants_01"])
@@ -30,5 +39,5 @@ class ResultResponse(BaseModel):
     played_at: datetime
     mock: bool = Field(
         ...,
-        description="True = sauvegarde SIMULÉE en mémoire, rien n'est dans Firebase",
+        description="True = sauvegarde simulée en mémoire, rien n'est dans Firebase",
     )
