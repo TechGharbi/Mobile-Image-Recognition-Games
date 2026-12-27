@@ -1,6 +1,7 @@
+import '../features/auth/widgets/user_data.dart';
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
-import '../features/auth/screens/login_screen.dart';
+import '../features/auth/services/auth_service.dart';
 import '../theme/app_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -65,9 +66,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 20),
           // Email et prénom/nom : temporaires, à lire depuis Firestore
-          info(Icons.badge_outlined, 'Prénom', userName.split(' ').first),
-          info(Icons.person_outline, 'Nom', userName.split(' ').last),
-          info(Icons.mail_outline, 'Email', 'amina.benali@example.com'),
+          const Card(child: ListTile(title: Text('Prénom'), subtitle: UserText('firstName'))),
+          const Card(child: ListTile(title: Text('Nom'), subtitle: UserText('lastName'))),
+          const Card(child: ListTile(title: Text('Email'), subtitle: UserText('email'))),
           info(Icons.star_outline, 'Points', '$userPoints'),
           info(Icons.emoji_events_outlined, 'Classement', '#$userRank'),
           SwitchListTile(
@@ -78,10 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
-                (_) => false),
+            onPressed: () => AuthService().logout(),
             icon: const Icon(Icons.logout),
             label: const Text('Se déconnecter'),
           ),

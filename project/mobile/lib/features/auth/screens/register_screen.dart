@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/auth_layout.dart';
 
@@ -11,21 +12,40 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
+  final lastName = TextEditingController();
+  final firstName = TextEditingController();
+  final email = TextEditingController();
   final password = TextEditingController();
+  final auth = AuthService();
+  bool loading = false;
 
   @override
   void dispose() {
+    lastName.dispose();
+    firstName.dispose();
+    email.dispose();
     password.dispose();
     super.dispose();
   }
 
-  void register() {
+  Future<void> register() async {
     if (!formKey.currentState!.validate()) return;
-    // TODO : créer le compte dans Firebase et enregistrer nom, prénom, email
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Démo : formulaire valide')),
-    );
-    Navigator.pop(context);
+    setState(() => loading = true);
+    try {
+      await auth.signUp(
+        firstName: firstName.text,
+        lastName: lastName.text,
+        email: email.text,
+        password: password.text,
+      );
+      // Revenir à la racine : main.dart y affiche l'application.
+      if (mounted) Navigator.popUntil(context, (route) => route.isFirst);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$e')));
+      setState(() => loading = false);
+    }
   }
 
   @override
@@ -35,11 +55,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       title: 'Créer un compte',
       subtitle: 'Rejoignez le jeu et entrez dans le classement.',
       children: [
-        const AuthField(label: 'Nom', icon: Icons.person_outline),
-        const AuthField(label: 'Prénom', icon: Icons.badge_outlined),
-        const AuthField(
+        AuthField(
+            label: 'Nom', icon: Icons.person_outline, controller: lastName),
+        AuthField(
+            label: 'Prénom', icon: Icons.badge_outlined, controller: firstName),
+        AuthField(
           label: 'Email',
           icon: Icons.mail_outline,
+          controller: email,
           validator: emailField,
           keyboardType: TextInputType.emailAddress,
         ),
@@ -59,7 +82,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               : 'Les mots de passe sont différents',
         ),
         FilledButton(
-            onPressed: register, child: const Text('Créer un compte')),
+            onPressed: loading ? null : register,
+            child: Text(loading ? 'Création...' : 'Créer un compte')),
       ],
     );
   }

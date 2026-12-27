@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../screens/main_screen.dart';
+import '../services/auth_service.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/auth_layout.dart';
 import 'forgot_password_screen.dart';
@@ -14,17 +14,34 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final auth = AuthService();
+  bool loading = false;
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
 
   void open(Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
-  void login() {
+  Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
-    // TODO : connexion Firebase Authentication
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainScreen()),
-    );
+    setState(() => loading = true);
+    try {
+      await auth.login(email.text, password.text);
+      // main.dart affiche automatiquement l'application.
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   @override
@@ -34,19 +51,23 @@ class _LoginScreenState extends State<LoginScreen> {
       title: 'Connexion',
       subtitle: 'Explorez, photographiez, gagnez.',
       children: [
-        const AuthField(
+        AuthField(
             label: 'Email',
             icon: Icons.mail_outline,
+            controller: email,
             validator: emailField,
             keyboardType: TextInputType.emailAddress),
-        const AuthField(
+        AuthField(
             label: 'Mot de passe',
             icon: Icons.lock_outline,
+            controller: password,
             isPassword: true),
         TextButton(
             onPressed: () => open(const ForgotPasswordScreen()),
             child: const Text('Mot de passe oublié ?')),
-        FilledButton(onPressed: login, child: const Text('Se connecter')),
+        FilledButton(
+            onPressed: loading ? null : login,
+            child: Text(loading ? 'Connexion...' : 'Se connecter')),
         TextButton(
             onPressed: () => open(const RegisterScreen()),
             child: const Text('Créer un compte')),

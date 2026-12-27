@@ -43,7 +43,7 @@
 //     );
 //   }
 // }
-
+import '../features/auth/widgets/user_data.dart';
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../theme/app_theme.dart';
@@ -71,7 +71,7 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Bienvenue,'),
-                    Text(userName,
+                    UserText('displayName',
                         style: TextStyle(
                             fontSize: 24, fontWeight: FontWeight.bold)),
                   ],
