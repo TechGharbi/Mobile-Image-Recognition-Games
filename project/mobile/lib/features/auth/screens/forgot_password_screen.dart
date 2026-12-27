@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../widgets/auth_field.dart';
 import '../widgets/auth_layout.dart';
 
@@ -11,13 +12,31 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final formKey = GlobalKey<FormState>();
+  final email = TextEditingController();
+  final auth = AuthService();
+  bool loading = false;
 
-  void send() {
+  @override
+  void dispose() {
+    email.dispose();
+    super.dispose();
+  }
+
+  Future<void> send() async {
     if (!formKey.currentState!.validate()) return;
-    // TODO : envoyer l'email de réinitialisation avec Firebase
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Démo : aucun email envoyé pour le moment')),
-    );
+    setState(() => loading = true);
+    String message;
+    try {
+      await auth.resetPassword(email.text);
+      message = 'Si un compte existe, un lien a été envoyé. Ouvrez-le pour '
+          'changer votre mot de passe (vérifiez les spams).';
+    } catch (e) {
+      message = '$e';
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    setState(() => loading = false);
   }
 
   @override
@@ -27,13 +46,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       title: 'Mot de passe oublié',
       subtitle: 'Entrez votre email pour le réinitialiser.',
       children: [
-        const AuthField(
+        AuthField(
           label: 'Email',
           icon: Icons.mail_outline,
+          controller: email,
           validator: emailField,
           keyboardType: TextInputType.emailAddress,
         ),
-        FilledButton(onPressed: send, child: const Text('Envoyer le lien')),
+        FilledButton(
+            onPressed: loading ? null : send,
+            child: Text(loading ? 'Envoi...' : 'Envoyer le lien')),
       ],
     );
   }

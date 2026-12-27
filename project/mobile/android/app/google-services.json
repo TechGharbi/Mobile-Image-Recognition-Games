@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "584853005942",
+    "project_id": "mobile-image-recognition-games",
+    "storage_bucket": "mobile-image-recognition-games.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:584853005942:android:a8ad0724b16d127befe157",
+        "android_client_info": {
+          "package_name": "com.example.image_games"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3876CYHDx7576VAkeB9rq30clY0vA7F0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:584853005942:android:81fc2eb631cd5ba5efe157",
+        "android_client_info": {
+          "package_name": "com.example.projet_tp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3876CYHDx7576VAkeB9rq30clY0vA7F0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
