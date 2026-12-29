@@ -3,7 +3,11 @@
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
-from app.api.deps import get_game_service
+from app.api.deps import (
+    get_current_user,
+    get_game_service,
+    verify_user_id,
+)
 from app.schemas.classification import (
     ClassificationData,
     ClassifyResponse,
@@ -36,6 +40,7 @@ async def classify(
     game_id: str = Form(..., min_length=1, description="Identifiant du jeu"),
     user_id: str = Form(..., min_length=1, description="Identifiant de l'utilisateur"),
     classifier: ImageClassifier = Depends(get_classifier),
+    current_user: dict | None = Depends(get_current_user),
 ) -> ClassifyResponse:
     """
     Reçoit une image, la valide en mémoire puis la fait classifier.
@@ -43,6 +48,7 @@ async def classify(
     Si `mock` vaut `true`, la classification est **SIMULÉE** : aucun vrai
     modèle IA n'a été utilisé.
     """
+    verify_user_id(user_id, current_user)
     get_game_service().get_game(game_id)  # lève NotFoundError si inconnu
 
     validated = await read_and_validate_image(image)

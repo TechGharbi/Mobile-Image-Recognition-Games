@@ -22,7 +22,7 @@ from app.services.firebase.base import (
 logger = logging.getLogger(__name__)
 
 
-def _init_firebase() -> None:
+def initialize_firebase() -> None:
     """Initialise Firebase Admin pour Emulator ou Production."""
     if firebase_admin._apps:
         return
@@ -67,7 +67,7 @@ class FirebaseScoreRepository(ScoreRepository):
     is_mock = False
 
     def __init__(self) -> None:
-        _init_firebase()
+        initialize_firebase()
         self._db = firestore.client()
 
     def get_game_by_session(
