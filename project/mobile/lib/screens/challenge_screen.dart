@@ -1,8 +1,14 @@
 import 'dart:typed_data';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../data/mock_data.dart';
+import '../services/game_service.dart';
 import '../theme/app_theme.dart';
+import 'package:flutter/foundation.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'dart:async';
+import 'package:http/http.dart' as http;
 
 class ChallengeScreen extends StatefulWidget {
   const ChallengeScreen(this.index, {super.key});
@@ -14,18 +20,82 @@ class ChallengeScreen extends StatefulWidget {
 
 class _ChallengeScreenState extends State<ChallengeScreen> {
   Uint8List? photo;
+  XFile? picked;
+  int attempt = 1;
+  bool loading = false;
+  bool finished = false;
+  final player = AudioPlayer();
 
-  Future<void> takePhoto() async {
-    final file = await ImagePicker()
-        .pickImage(source: ImageSource.camera, maxWidth: 1024);
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
-    if (mounted) setState(() => photo = bytes);
+  @override
+  void dispose() {
+    player.dispose();
+    super.dispose();
   }
 
-  // TODO : envoyer la photo au backend et afficher sa réponse (succès, points, son)
-  void send() => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Démo : le backend n’est pas encore connecté')));
+  Future<void> takePhoto() async {
+      if (!kIsWeb) {
+        final status = await Permission.camera.request();
+        if (!mounted) return;
+        if (!status.isGranted) {
+           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: const Text('Autorisez la caméra pour jouer'),
+              action: status.isPermanentlyDenied
+                 ? const SnackBarAction(
+                  label: 'Réglages', onPressed: openAppSettings)
+              : null,
+            ));
+            return;
+        }
+      }
+    final file = await ImagePicker().pickImage(
+        source: ImageSource.camera, maxWidth: 1024, imageQuality: 85);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (mounted) {
+      setState(() {
+        picked = file;
+        photo = bytes;
+      });
+    }
+  }
+
+  Future<void> send() async {
+    if (picked == null || loading || finished) return;
+    setState(() => loading = true);
+    String message;
+    try {
+      final r = await checkPhoto(
+          picked!,
+          ['plants', 'objects'][widget.index],
+          ['plants_rose', 'objects_chaise'][widget.index],
+          attempt);
+      if (!mounted) return;
+      player.play(AssetSource(
+          r['is_correct'] ? 'sounds/success.wav' : 'sounds/error.wav'));
+      if (r['is_correct']) {
+        finished = true;
+        message = 'Bravo ! +${r['points_awarded']} points';
+      } else {
+        finished = r['attempts_remaining'] == 0;
+        message = finished
+            ? 'Perdu, plus de tentatives'
+            : 'Raté, il reste ${r['attempts_remaining']} tentative(s)';
+        attempt++;
+      }
+      picked = null; // une nouvelle photo est nécessaire
+    } on TimeoutException {
+      message = 'Le serveur met trop de temps à répondre. Réessayez.';
+    } on http.ClientException {
+      message = 'Serveur injoignable. Vérifiez votre connexion et réessayez.';
+    } catch (e) {
+      debugPrint('Erreur envoi : $e');
+      message = 'Une erreur est survenue. Réessayez.';
+    }
+    if (!mounted) return;
+    setState(() => loading = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,13 +124,17 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: takePhoto,
+            if (loading) const CircularProgressIndicator(),
+            if (!finished)
+              FilledButton.icon(
+              onPressed: loading ? null : takePhoto,
               icon: const Icon(Icons.photo_camera),
               label: Text(photo == null ? 'Prendre une photo' : 'Reprendre'),
             ),
-            if (photo != null)
-              TextButton(onPressed: send, child: const Text('Envoyer')),
+            if (picked != null && !finished)
+              TextButton(
+                  onPressed: loading ? null : send,
+                  child: const Text('Envoyer')),
           ],
         ),
       ),
