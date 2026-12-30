@@ -10,6 +10,31 @@ final baseUrl = kIsWeb
     ? 'http://${Uri.base.host}:8000/api/v1'
     : 'http://10.0.2.2:8000/api/v1';
 
+Future<List<Map<String, dynamic>>> fetchGameTargets(
+  String gameId,
+) async {
+  final response = await http
+      .get(Uri.parse('$baseUrl/games/$gameId'))
+      .timeout(const Duration(seconds: 10));
+
+  final data = _decode(response);
+  final game = data['game'];
+
+  if (game is! Map<String, dynamic>) {
+    throw Exception('Réponse du jeu invalide.');
+  }
+
+  final targets = game['targets'];
+
+  if (targets is! List || targets.isEmpty) {
+    throw Exception('Aucune cible disponible pour ce jeu.');
+  }
+
+  return targets
+      .map((target) => Map<String, dynamic>.from(target as Map))
+      .toList();
+}
+
 Future<Map<String, dynamic>> checkPhoto(
   XFile photo,
   String gameId,
