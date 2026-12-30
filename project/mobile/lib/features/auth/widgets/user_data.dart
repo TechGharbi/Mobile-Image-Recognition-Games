@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,8 @@ class UserText extends StatelessWidget {
 
         if (field == 'displayName') {
           final fullName =
-              '${data?['firstName'] ?? ''} ${data?['lastName'] ?? ''}'.trim();
+              '${data?['firstName'] ?? ''} ${data?['lastName'] ?? ''}'
+                  .trim();
 
           if (fullName.isNotEmpty) {
             value = fullName;
@@ -59,6 +61,13 @@ class UserPointsText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
+
+    debugPrint('POINTS DEBUG UID: $uid');
+    debugPrint(
+      'POINTS DEBUG PROJECT: '
+      '${FirebaseFirestore.instance.app.options.projectId}',
+    );
+
     if (uid == null) {
       return Text('0', style: style);
     }
@@ -69,6 +78,16 @@ class UserPointsText extends StatelessWidget {
           .doc(uid)
           .snapshots(),
       builder: (context, snapshot) {
+        // Diagnostic temporaire
+        debugPrint(
+          'POINTS CONNECTION: ${snapshot.connectionState}',
+        );
+        debugPrint('POINTS ERROR: ${snapshot.error}');
+        debugPrint('POINTS HAS DATA: ${snapshot.hasData}');
+        debugPrint(
+          'POINTS DATA: ${snapshot.data?.data()}',
+        );
+
         if (snapshot.hasError) {
           return Text('-', style: style);
         }
@@ -81,6 +100,8 @@ class UserPointsText extends StatelessWidget {
         final rawPoints = data?['total_points'];
 
         final points = rawPoints is num ? rawPoints.toInt() : 0;
+
+        debugPrint('POINTS DISPLAYED: $points');
 
         return Text('$points', style: style);
       },
