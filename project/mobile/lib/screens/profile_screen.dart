@@ -69,7 +69,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const Card(child: ListTile(title: Text('Prénom'), subtitle: UserText('firstName'))),
           const Card(child: ListTile(title: Text('Nom'), subtitle: UserText('lastName'))),
           const Card(child: ListTile(title: Text('Email'), subtitle: UserText('email'))),
-          info(Icons.star_outline, 'Points', '$userPoints'),
+          Card(
+            elevation: 0,
+            color: Colors.white,
+            child: ListTile(
+              leading: const Icon(Icons.star_outline, color: violet),
+              title: const Text('Points'),
+              subtitle: const UserPointsText(),
+            ),
+          ),
           info(Icons.emoji_events_outlined, 'Classement', '#$userRank'),
           SwitchListTile(
             title: const Text('Notifications'),

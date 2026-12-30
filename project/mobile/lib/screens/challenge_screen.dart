@@ -25,6 +25,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   bool loading = false;
   bool finished = false;
   final player = AudioPlayer();
+  late final String gameSessionId;
+
+  @override
+  void initState() {
+    super.initState();
+
+    gameSessionId = 'game_${DateTime.now().microsecondsSinceEpoch}';
+  }
 
   @override
   void dispose() {
@@ -65,10 +73,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     String message;
     try {
       final r = await checkPhoto(
-          picked!,
-          ['plants', 'objects'][widget.index],
-          ['plants_rose', 'objects_chaise'][widget.index],
-          attempt);
+        picked!,
+        ['plants', 'objects'][widget.index],
+        ['plants_rose', 'objects_chaise'][widget.index],
+        attempt,
+        gameSessionId,
+      );
       if (!mounted) return;
       player.play(AssetSource(
           r['is_correct'] ? 'sounds/success.wav' : 'sounds/error.wav'));
@@ -87,8 +97,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       message = 'Le serveur met trop de temps à répondre. Réessayez.';
     } on http.ClientException {
       message = 'Serveur injoignable. Vérifiez votre connexion et réessayez.';
-    } catch (e) {
-      debugPrint('Erreur envoi : $e');
+    } catch (e, stackTrace) {
+      debugPrint('========== GAME ERROR ==========');
+      debugPrint('Error: $e');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('================================');
+
       message = 'Une erreur est survenue. Réessayez.';
     }
     if (!mounted) return;
