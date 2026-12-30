@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'package:http/http.dart' as http;
+import 'dart:math';
 
 class ChallengeScreen extends StatefulWidget {
   const ChallengeScreen(this.index, {super.key});
@@ -25,6 +26,64 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   bool loading = false;
   bool finished = false;
   final player = AudioPlayer();
+  late final String gameSessionId;
+  Map<String, dynamic>? selectedTarget;
+  bool targetLoading = true;
+  String? targetError;
+
+  static const gameIds = [
+    'plants',
+    'objects',
+    'traffic_signs',
+  ];
+
+  IconData get currentGameIcon {
+    switch (widget.index) {
+      case 0:
+        return Icons.local_florist;
+      case 1:
+        return Icons.chair;
+      case 2:
+        return Icons.traffic;
+      default:
+        return Icons.games;
+    }
+  }
+  String get gameId => gameIds[widget.index];
+
+  @override
+  void initState() {
+    super.initState();
+
+    gameSessionId = 'game_${DateTime.now().microsecondsSinceEpoch}';
+
+    _loadTarget();
+  }
+
+  Future<void> _loadTarget() async {
+    try {
+      final availableTargets = await fetchGameTargets(gameId);
+
+      final random = Random();
+      final chosenTarget =
+          availableTargets[random.nextInt(availableTargets.length)];
+
+      if (!mounted) return;
+
+      setState(() {
+        selectedTarget = chosenTarget;
+        targetLoading = false;
+        targetError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        targetLoading = false;
+        targetError = e.toString();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -64,11 +123,17 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     setState(() => loading = true);
     String message;
     try {
+      if (selectedTarget == null) {
+        throw Exception('Aucune cible sélectionnée.');
+      }
+
       final r = await checkPhoto(
-          picked!,
-          ['plants', 'objects'][widget.index],
-          ['plants_rose', 'objects_chaise'][widget.index],
-          attempt);
+        picked!,
+        gameId,
+        selectedTarget!['id'].toString(),
+        attempt,
+        gameSessionId,
+      );
       if (!mounted) return;
       player.play(AssetSource(
           r['is_correct'] ? 'sounds/success.wav' : 'sounds/error.wav'));
@@ -87,8 +152,12 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       message = 'Le serveur met trop de temps à répondre. Réessayez.';
     } on http.ClientException {
       message = 'Serveur injoignable. Vérifiez votre connexion et réessayez.';
-    } catch (e) {
-      debugPrint('Erreur envoi : $e');
+    } catch (e, stackTrace) {
+      debugPrint('========== GAME ERROR ==========');
+      debugPrint('Error: $e');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('================================');
+
       message = 'Une erreur est survenue. Réessayez.';
     }
     if (!mounted) return;
@@ -105,9 +174,56 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text('Trouvez : ${targets[widget.index]}',
+            if (targetLoading)
+              const CircularProgressIndicator(),
+
+            if (targetError != null)
+              Column(
+                children: [
+                  Text(
+                    targetError!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        targetLoading = true;
+                        targetError = null;
+                      });
+                      _loadTarget();
+                    },
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              ),
+
+            if (selectedTarget != null) ...[
+              Text(
+                'Trouvez : ${selectedTarget!['display_name']}',
                 style: const TextStyle(
-                    fontSize: 24, fontWeight: FontWeight.bold)),
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              if (selectedTarget!['image_url'] != null &&
+                  selectedTarget!['image_url'].toString().isNotEmpty)
+                Image.network(
+                  selectedTarget!['image_url'].toString(),
+                  height: 140,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                    Icon(currentGameIcon, size: 80),
+                )
+              else
+                Icon(
+                  currentGameIcon,
+                  size: 80,
+                  color: Colors.green,
+                ),
+            ],
             const SizedBox(height: 20),
             Expanded(
               child: ClipRRect(
@@ -127,7 +243,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             if (loading) const CircularProgressIndicator(),
             if (!finished)
               FilledButton.icon(
-              onPressed: loading ? null : takePhoto,
+              onPressed: loading || targetLoading || selectedTarget == null
+                ? null
+                : takePhoto,
               icon: const Icon(Icons.photo_camera),
               label: Text(photo == null ? 'Prendre une photo' : 'Reprendre'),
             ),

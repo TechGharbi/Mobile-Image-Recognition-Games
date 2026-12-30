@@ -82,11 +82,35 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 24),
           Row(
             children: [
-              _stat(Icons.star_rounded, '$userPoints', 'Points', () {}),
+              _stat(
+                Icons.star_rounded,
+                const UserPointsText(
+                  style: TextStyle(
+                    color: violet,
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                'Points',
+                () {},
+              ),
               const SizedBox(width: 12),
-              _stat(Icons.emoji_events, '#$userRank', 'Voir le classement',
-                  () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => _ranking()))),
+              _stat(
+                Icons.emoji_events,
+                Text(
+                  '#$userRank',
+                  style: const TextStyle(
+                    color: violet,
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                'Voir le classement',
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => _ranking()),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -99,31 +123,32 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _stat(IconData icon, String value, String label, VoidCallback onTap) =>
-      Expanded(
-        child: Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          child: InkWell(
+  Widget _stat(
+      IconData icon,
+      Widget value,
+      String label,
+      VoidCallback onTap,
+    ) =>
+        Expanded(
+          child: Material(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(24),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Icon(icon, color: coral, size: 30),
-                  Text(value,
-                      style: const TextStyle(
-                          color: violet,
-                          fontSize: 30,
-                          fontWeight: FontWeight.bold)),
-                  Text(label, textAlign: TextAlign.center),
-                ],
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
+                    Icon(icon, color: coral, size: 30),
+                    value,
+                    Text(label, textAlign: TextAlign.center),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
   Widget _ranking() => Scaffold(
         appBar: AppBar(title: const Text('Classement')),
