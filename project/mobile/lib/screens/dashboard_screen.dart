@@ -48,6 +48,8 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_card.dart';
+import '../widgets/user_rank_text.dart';
+import 'leaderboard_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -97,9 +99,8 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(width: 12),
               _stat(
                 Icons.emoji_events,
-                Text(
-                  '#$userRank',
-                  style: const TextStyle(
+                const UserRankText(
+                  style: TextStyle(
                     color: violet,
                     fontSize: 30,
                     fontWeight: FontWeight.bold,
@@ -108,7 +109,7 @@ class DashboardScreen extends StatelessWidget {
                 'Voir le classement',
                 () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => _ranking()),
+                  MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
                 ),
               ),
             ],
@@ -149,18 +150,4 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         );
-
-  Widget _ranking() => Scaffold(
-        appBar: AppBar(title: const Text('Classement')),
-        body: ListView(
-          children: [
-            for (var i = 0; i < leaders.length; i++)
-              ListTile(
-                leading: CircleAvatar(child: Text('${i + 1}')),
-                title: Text('${leaders[i]['displayName']}'),
-                trailing: Text('${leaders[i]['total_points']} pts'),
-              ),
-          ],
-        ),
-      );
 }

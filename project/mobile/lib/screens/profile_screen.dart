@@ -1,6 +1,6 @@
 import '../features/auth/widgets/user_data.dart';
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import '../widgets/user_rank_text.dart';
 import '../features/auth/services/auth_service.dart';
 import '../theme/app_theme.dart';
 
@@ -42,15 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted && answer != null) setState(() => notifications = answer);
   }
 
-  Widget info(IconData icon, String label, String value) => Card(
-        elevation: 0,
-        color: Colors.white,
-        child: ListTile(
-          leading: Icon(icon, color: violet),
-          title: Text(label),
-          subtitle: Text(value),
-        ),
-      );
+  
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: const UserPointsText(),
             ),
           ),
-          info(Icons.emoji_events_outlined, 'Classement', '#$userRank'),
+          const Card(child: ListTile(leading: Icon(Icons.emoji_events_outlined, color: violet), title: Text('Classement'), subtitle: UserRankText())),
           SwitchListTile(
             title: const Text('Notifications'),
             value: notifications ?? false,
