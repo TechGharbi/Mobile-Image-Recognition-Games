@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/user_rank_text.dart';
 import '../features/auth/services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../services/notification_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -39,7 +40,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (mounted && answer != null) setState(() => notifications = answer);
+    if (mounted && answer != null) {
+      NotificationService.enabled = answer;
+      setState(() => notifications = answer);
+    }
   }
 
   
@@ -73,9 +77,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const Card(child: ListTile(leading: Icon(Icons.emoji_events_outlined, color: violet), title: Text('Classement'), subtitle: UserRankText())),
           SwitchListTile(
             title: const Text('Notifications'),
-            value: notifications ?? false,
+            value: notifications ?? NotificationService.enabled,
             // TODO : permission et NotificationService du Membre 6
-            onChanged: (value) => setState(() => notifications = value),
+            onChanged: (value) {
+              NotificationService.enabled = value;
+              setState(() => notifications = value);
+            },
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
