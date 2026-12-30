@@ -12,9 +12,16 @@ VRAIS_JEUX = Path(__file__).resolve().parent.parent / "app" / "data" / "games.js
 
 
 @pytest.fixture(autouse=True)
-def utiliser_les_vrais_jeux(use_mock_games, monkeypatch):
-    """conftest.py charge les jeux fictifs : on remet ici le vrai games.json."""
+def utiliser_les_vrais_jeux(isolate_test_environment, monkeypatch):
+    """
+    Utilise le vrai games.json uniquement pour les tests M7.
+    La fixture commune isole d'abord l'environnement.
+    """
     monkeypatch.setattr(settings, "games_file", str(VRAIS_JEUX))
+    get_game_service.cache_clear()
+
+    yield
+
     get_game_service.cache_clear()
 
 client = TestClient(app)

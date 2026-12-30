@@ -66,7 +66,10 @@ class PayloadTooLargeError(AppException):
 class UnauthorizedError(AppException):
     status_code = 401
     code = "UNAUTHORIZED"
-
+    
+class ForbiddenError(AppException):
+    status_code = 403
+    code = "FORBIDDEN"
 
 class ServiceUnavailableError(AppException):
     status_code = 503

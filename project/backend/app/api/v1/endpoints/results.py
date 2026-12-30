@@ -6,7 +6,12 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.api.deps import GameService, get_game_service
+from app.api.deps import (
+    GameService,
+    get_current_user,
+    get_game_service,
+    verify_user_id,
+)
 from app.core.exceptions import NotFoundError
 from app.schemas.common import ErrorResponse
 from app.schemas.result import ResultRequest, ResultResponse
@@ -32,9 +37,11 @@ async def save_result(
     body: ResultRequest,
     games: GameService = Depends(get_game_service),
     repo: ScoreRepository = Depends(get_score_repository),
+    current_user: dict | None = Depends(get_current_user),
 ) -> ResultResponse:
     """Enregistre une partie sans compter deux fois la même session."""
 
+    verify_user_id(body.user_id, current_user)
     game = games.get_game(body.game_id)
 
     if not any(t.id == body.target_id for t in game.targets):
