@@ -1,8 +1,9 @@
 import '../features/auth/widgets/user_data.dart';
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import '../widgets/user_rank_text.dart';
 import '../features/auth/services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../services/notification_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -39,18 +40,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (mounted && answer != null) setState(() => notifications = answer);
+    if (mounted && answer != null) {
+      NotificationService.enabled = answer;
+      setState(() => notifications = answer);
+    }
   }
 
-  Widget info(IconData icon, String label, String value) => Card(
-        elevation: 0,
-        color: Colors.white,
-        child: ListTile(
-          leading: Icon(icon, color: violet),
-          title: Text(label),
-          subtitle: Text(value),
-        ),
-      );
+  
 
   @override
   Widget build(BuildContext context) {
@@ -78,12 +74,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: const UserPointsText(),
             ),
           ),
-          info(Icons.emoji_events_outlined, 'Classement', '#$userRank'),
+          const Card(child: ListTile(leading: Icon(Icons.emoji_events_outlined, color: violet), title: Text('Classement'), subtitle: UserRankText())),
           SwitchListTile(
             title: const Text('Notifications'),
-            value: notifications ?? false,
+            value: notifications ?? NotificationService.enabled,
             // TODO : permission et NotificationService du Membre 6
-            onChanged: (value) => setState(() => notifications = value),
+            onChanged: (value) {
+              NotificationService.enabled = value;
+              setState(() => notifications = value);
+            },
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(

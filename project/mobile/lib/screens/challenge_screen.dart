@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../data/mock_data.dart';
 import '../services/game_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -146,6 +147,13 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             ? 'Perdu, plus de tentatives'
             : 'Raté, il reste ${r['attempts_remaining']} tentative(s)';
         attempt++;
+      }
+      if (finished) {
+        unawaited(NotificationService.showGameResult(
+          won: r['is_correct'] == true,
+          gameName: games[widget.index],
+          points: (r['points_awarded'] as num?)?.toInt() ?? 0,
+        ));
       }
       picked = null; // une nouvelle photo est nécessaire
     } on TimeoutException {
